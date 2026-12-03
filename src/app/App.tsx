@@ -1,9 +1,11 @@
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import AppLayout from './AppLayout';
 import MoviesPage from '../features/movies/pages/MoviesPage';
-import MovieDetailsPage from '../features/movies/pages/MovieDetailsPage';
-import WatchlistPage from '../features/watchlist/pages/WatchlistPage';
-import RatingsPage from '../features/ratings/pages/RatingsPage';
+
+const MovieDetailsPage = lazy(() => import('../features/movies/pages/MovieDetailsPage'));
+const WatchlistPage = lazy(() => import('../features/watchlist/pages/WatchlistPage'));
+const RatingsPage = lazy(() => import('../features/ratings/pages/RatingsPage'));
 
 export default function App() {
   return (

@@ -1,10 +1,14 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { useRatingsStore } from '../features/ratings/store/ratingsStore';
 import { useWatchlistStore } from '../features/watchlist/store/watchlistStore';
+import StatusMessage from '../shared/components/StatusMessage';
+import ThemeToggle from '../shared/components/ThemeToggle';
 
 export default function AppLayout() {
   const watchlistCount = useWatchlistStore((s) => s.entries.length);
   const ratingsCount = useRatingsStore((s) => Object.keys(s.ratings).length);
+
   return (
     <div className="layout">
       <header className="header">
@@ -21,10 +25,13 @@ export default function AppLayout() {
           <NavLink className="header__link" to="/ratings">
             Мої оцінки ({ratingsCount})
           </NavLink>
+          <ThemeToggle />
         </nav>
       </header>
       <main className="layout__content">
-        <Outlet />
+        <Suspense fallback={<StatusMessage variant="loading" message="Завантажуємо сторінку…" />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

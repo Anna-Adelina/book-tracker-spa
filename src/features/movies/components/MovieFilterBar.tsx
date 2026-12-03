@@ -1,4 +1,7 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import type { Genre } from '../../genres/types';
+import { searchSchema, type SearchFormValues } from '../schema/searchSchema';
 import { SORT_OPTIONS, type MovieFilters, type MovieSort } from '../types';
 
 interface MovieFilterBarProps {
@@ -11,29 +14,39 @@ export default function MovieFilterBar({ filters, genres, onChange }: MovieFilte
   // TMDB /search не вміє жанр і сортування, тому при пошуку вони вимкнені
   const searching = filters.query !== '';
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SearchFormValues>({
+    resolver: zodResolver(searchSchema),
+    values: { query: filters.query }, // поле синхронізується з URL (назад, «Скинути»)
+  });
+
   return (
     <div className="filters">
       <form
         className="filters__search"
         role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const value = new FormData(e.currentTarget).get('query');
-          onChange({ query: String(value ?? '').trim() });
-        }}
+        noValidate
+        onSubmit={handleSubmit((v) => onChange({ query: v.query }))}
       >
         <input
-          key={filters.query}
           className="filters__input"
-          name="query"
           type="search"
-          defaultValue={filters.query}
           placeholder="Назва фільму"
           aria-label="Пошук фільму"
+          aria-invalid={errors.query ? 'true' : 'false'}
+          {...register('query')}
         />
         <button className="filters__btn" type="submit">
           Шукати
         </button>
+        {errors.query && (
+          <p className="filters__error" role="alert">
+            {errors.query.message}
+          </p>
+        )}
       </form>
 
       <select
