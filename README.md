@@ -17,8 +17,8 @@ React 19, TypeScript, Vite, React Router, TanStack Query, Zustand, React Hook Fo
 Потрібен Node.js 22.22 або новіший.
 
 ```bash
-git clone https://github.com/<логін>/<репозиторій>.git
-cd <репозиторій>
+git clone [https://github.com/<логін>/<репозиторій>.git](https://github.com/Anna-Adelina/movie-explorer.git)
+cd \Users\Adelina\movie-explorer
 npm install
 cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 npm run dev
