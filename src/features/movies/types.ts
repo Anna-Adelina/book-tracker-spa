@@ -27,8 +27,7 @@ export interface MoviePage {
 export type MovieSort =
   | 'popularity.desc'
   | 'vote_average.desc'
-  | 'primary_release_date.desc'
-  | 'title.asc';
+  | 'primary_release_date.desc';
 
 export interface MovieFilters {
   query: string;

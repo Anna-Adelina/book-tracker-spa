@@ -3,6 +3,7 @@ import { getErrorMessage } from '../../../shared/api/errorMessage';
 import StatusMessage from '../../../shared/components/StatusMessage';
 import WatchlistButton from '../../watchlist/components/WatchlistButton';
 import { useMovieDetails } from '../hooks/useMovieDetails';
+import RatingForm from '../../ratings/components/RatingForm';
 
 function formatRuntime(minutes: number | null): string | null {
   if (!minutes) return null;
@@ -69,6 +70,7 @@ export default function MovieDetailsPage() {
           </ul>
           <p>{m.overview || 'Опис відсутній.'}</p>
           <WatchlistButton movieId={m.id} />
+          <RatingForm key={m.id} movieId={m.id} />
         </div>
       </div>
     </article>
