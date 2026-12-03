@@ -29,3 +29,16 @@ export type MovieSort =
   | 'vote_average.desc'
   | 'primary_release_date.desc'
   | 'title.asc';
+
+export interface MovieFilters {
+  query: string;
+  genreId: number | undefined;
+  sort: MovieSort;
+  page: number;
+}
+
+export const SORT_OPTIONS: { value: MovieSort; label: string }[] = [
+  { value: 'popularity.desc', label: 'За популярністю' },
+  { value: 'vote_average.desc', label: 'За рейтингом' },
+  { value: 'primary_release_date.desc', label: 'Спочатку нові' },
+];
