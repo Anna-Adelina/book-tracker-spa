@@ -1,10 +1,18 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import type { Movie } from '../types';
 
-export default function MovieCard({ movie }: { movie: Movie }) {
+type MovieCardData = Pick<Movie, 'id' | 'title' | 'posterUrl' | 'year' | 'rating'>;
+
+export default function MovieCard({ movie }: { movie: MovieCardData }) {
+  const location = useLocation();
+
   return (
     <article className="movie-card">
-      <Link className="movie-card__link" to={`/movies/${movie.id}`}>
+      <Link
+        className="movie-card__link"
+        to={`/movies/${movie.id}`}
+        state={{ from: `${location.pathname}${location.search}` }}
+      >
         {movie.posterUrl ? (
           <img
             className="movie-card__poster"
