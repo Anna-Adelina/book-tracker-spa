@@ -2,7 +2,7 @@
 
 SPA для пошуку фільмів: каталог із пошуком, жанрами й сортуванням, сторінка деталей, персональний watchlist і власні оцінки. Фінальний проєкт курсу React (лабораторна №12).
 
-🔗 **Deployed version:** https://<твій-проєкт>.vercel.app
+🔗 **Deployed version:** https://movie-explorer-indol-seven.vercel.app
 
 ## Предметна область
 
@@ -18,13 +18,11 @@ React 19, TypeScript, Vite, React Router, TanStack Query, Zustand, React Hook Fo
 
 ```bash
 git clone https://github.com/Anna-Adelina/movie-explorer.git
-cd \Users\Adelina\movie-explorer
+cd movie-explorer
 npm install
 cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 npm run dev
 ```
-
-У `.env` вкажіть власні ключі TMDB:
 
 | Змінна | Призначення |
 |---|---|
