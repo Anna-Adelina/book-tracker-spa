@@ -1,75 +1,84 @@
-# React + TypeScript + Vite
+# Movie Explorer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SPA для пошуку фільмів: каталог із пошуком, жанрами й сортуванням, сторінка деталей, персональний watchlist і власні оцінки. Фінальний проєкт курсу React (лабораторна №12).
 
-Currently, two official plugins are available:
+🔗 **Deployed version:** https://<твій-проєкт>.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Предметна область
 
-## React Compiler
+Movie Explorer (тема №2): каталог фільмів, жанри, пошук, деталі, watchlist та власні оцінки. Дані беруться з публічного API [TMDB](https://www.themoviedb.org/).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Стек
 
-## Expanding the ESLint configuration
+React 19, TypeScript, Vite, React Router, TanStack Query, Zustand, React Hook Form + Zod, SCSS + BEM.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Запуск
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Потрібен Node.js 22.22 або новіший.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/<логін>/<репозиторій>.git
+cd <репозиторій>
+npm install
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+У `.env` вкажіть власні ключі TMDB:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Змінна | Призначення |
+|---|---|
+| `VITE_TMDB_URL` | базова адреса API (`https://api.themoviedb.org/3`) |
+| `VITE_TMDB_TOKEN` | API Read Access Token (читання каталогу) |
+| `VITE_TMDB_API_KEY` | короткий API Key (оцінки через guest session) |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Інші команди: `npm run lint`, `npm run build`, `npm run preview`.
+
+## Маршрути
+
+| Маршрут | Сторінка |
+|---|---|
+| `/movies?query=&genre=&sort=&page=` | каталог (фільтри зберігаються в URL) |
+| `/movies/:movieId` | деталі фільму, watchlist, форма оцінки |
+| `/watchlist` | мій watchlist |
+| `/ratings` | мої оцінки |
+
+## Архітектура
+
+Організація **feature-first**: код згруповано за функціональністю, спільне лежить у `shared`.
 
 ```
+src/
+├── app/        # App, провайдери, QueryClient, layout
+├── shared/     # httpClient, reusable-компоненти, UI-store, стилі
+└── features/
+    ├── movies/     # api (repository + mapper), hooks, components, pages
+    ├── genres/     # api, hooks
+    ├── watchlist/  # store, components, pages
+    └── ratings/    # api, store, hooks, schema, components, pages
+```
+
+Напрямок залежностей: `pages → hooks → repository → httpClient`. UI не робить HTTP-запитів напряму.
+
+**Repository** (`movieRepository`, `genreRepository`, `ratingRepository`) ховає від UI деталі TMDB: ендпоінти, параметри, авторизацію. Різницю між форматом API (`poster_path`, `release_date`) і моделлю UI (`posterUrl`, `year`) ізольовано в `movieMapper`.
+
+## Server state та client state
+
+| Тип | Що | Де |
+|---|---|---|
+| Server state | фільми, жанри, деталі | TanStack Query (кеш, повтор, loading/error) |
+| Server mutation | оцінка фільму (TMDB guest session) | `useMutation` + Repository |
+| Client state | watchlist, мої оцінки з коментарями, guest session id | Zustand + `persist` (localStorage) |
+| UI state | тема (світла/темна) | Zustand + `persist` |
+| State в URL | пошук, жанр, сортування, сторінка | React Router search params |
+
+У store лежать лише id фільмів і власні дані користувача. Назви й постери беруться з кешу Query, тому server state не дублюється.
+
+## Додаткові можливості
+
+- **Lazy routes:** сторінки деталей, watchlist і оцінок завантажуються окремими чанками.
+- **Темна тема з persistence.**
+
+## Атрибуція
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
